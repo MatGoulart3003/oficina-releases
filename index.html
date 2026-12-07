@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Baixar o Oficina</title>
+    <meta
+      name="description"
+      content="Orçamentos, notas de serviço e estoque para oficinas. Baixe o Oficina para Windows, macOS ou Linux."
+    />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <!--
+      Public download page for the Oficina installers.
+      Source of truth: site/ in the (private) app repository. The deploy-app workflow copies this
+      folder to the public releases repository, which serves it with GitHub Pages.
+      The page itself has no build step: it reads the latest published release from the GitHub API
+      in the browser, so publishing a new release updates it without redeploying.
+    -->
+    <style>
+      @font-face {
+        font-family: 'Inter';
+        font-weight: 400;
+        font-display: swap;
+        src: url('fonts/inter-latin-400-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Inter';
+        font-weight: 600;
+        font-display: swap;
+        src: url('fonts/inter-latin-600-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Barlow';
+        font-weight: 700;
+        font-display: swap;
+        src: url('fonts/barlow-latin-700-normal.woff2') format('woff2');
+      }
+
+      /* Same tokens as the app (src/web/styles/index.css). */
+      :root {
+        --background: #f3f1ed;
+        --surface: #ffffff;
+        --sunken: #e9e6e0;
+        --ink: #1f2328;
+        --muted: #5b616b;
+        --line: #ddd9d2;
+        --line-strong: #bdb7ad;
+        --accent: #c2410c;
+        --accent-hover: #9a3412;
+        --accent-soft: #fcebdd;
+        --side: #1f2328;
+        --side-ink: #d6d3ce;
+        --warn: #92400e;
+        --warn-bg: #fef3c7;
+        --warn-line: #f5c26b;
+        --font-sans: 'Inter', system-ui, sans-serif;
+        --font-display: 'Barlow', 'Inter', system-ui, sans-serif;
+        --font-mono: ui-monospace, Menlo, Consolas, monospace;
+        --radius-sm: 4px;
+        --radius-md: 8px;
+        --shadow-card: 0 1px 2px rgb(31 35 40 / 0.08), 0 2px 6px rgb(31 35 40 / 0.06);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--background);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.55;
+      }
+
+      a {
+        color: var(--accent-hover);
+      }
+
+      a:focus-visible,
+      summary:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.875em;
+        background: var(--sunken);
+        border-radius: var(--radius-sm);
+        padding: 0.1em 0.35em;
+        overflow-wrap: anywhere;
+      }
+
+      .wrap {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      /* Header */
+      .topbar {
+        background: var(--side);
+        border-bottom: 4px solid var(--accent);
+        color: var(--side-ink);
+      }
+
+      .topbar .wrap {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 64px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #ffffff;
+        font-family: var(--font-display);
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        text-decoration: none;
+      }
+
+      .brand img {
+        width: 32px;
+        height: 32px;
+      }
+
+      /* Hero */
+      .hero {
+        padding: 56px 0 40px;
+      }
+
+      .hero h1 {
+        margin: 0 0 12px;
+        font-family: var(--font-display);
+        font-size: clamp(36px, 6vw, 52px);
+        font-weight: 700;
+        line-height: 1.05;
+      }
+
+      .lead {
+        max-width: 620px;
+        margin: 0 0 32px;
+        color: var(--muted);
+        font-size: 18px;
+      }
+
+      .primary {
+        min-height: 88px;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 28px;
+        border-radius: var(--radius-md);
+        background: var(--accent);
+        color: #ffffff;
+        font-size: 18px;
+        font-weight: 600;
+        text-decoration: none;
+        box-shadow: var(--shadow-card);
+      }
+
+      .button:hover {
+        background: var(--accent-hover);
+      }
+
+      .button svg {
+        width: 22px;
+        height: 22px;
+        flex: none;
+      }
+
+      .meta {
+        margin: 12px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .notice {
+        max-width: 620px;
+        margin: 0;
+        padding: 14px 16px;
+        border: 1px solid var(--warn-line);
+        border-radius: var(--radius-md);
+        background: var(--warn-bg);
+        color: var(--warn);
+      }
+
+      /* Sections */
+      section {
+        padding: 32px 0;
+      }
+
+      h2 {
+        margin: 0 0 20px;
+        font-family: var(--font-display);
+        font-size: 28px;
+        font-weight: 700;
+      }
+
+      h3 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 16px;
+      }
+
+      .card {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 20px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+        box-shadow: var(--shadow-card);
+      }
+
+      .card.is-current {
+        border-color: var(--accent);
+      }
+
+      .card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .chip {
+        padding: 2px 8px;
+        border-radius: var(--radius-sm);
+        background: var(--accent-soft);
+        color: var(--accent-hover);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .requirement {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .files {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .file {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        color: var(--ink);
+        text-decoration: none;
+      }
+
+      .file:hover {
+        border-color: var(--line-strong);
+        background: var(--sunken);
+      }
+
+      .file-size {
+        flex: none;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .missing {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      /* Install steps */
+      .steps {
+        margin: 0;
+        padding-left: 20px;
+      }
+
+      .steps li + li {
+        margin-top: 8px;
+      }
+
+      details {
+        margin-top: 4px;
+        font-size: 14px;
+      }
+
+      summary {
+        cursor: pointer;
+        color: var(--accent-hover);
+        font-weight: 600;
+      }
+
+      details p {
+        margin: 8px 0 0;
+      }
+
+      .card :target,
+      .card:target {
+        scroll-margin-top: 16px;
+      }
+
+      .card:target {
+        border-color: var(--accent);
+      }
+
+      /* Footer */
+      footer {
+        margin-top: 24px;
+        padding: 24px 0 40px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      footer .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap">
+        <a class="brand" href="./"><img src="icon.png" alt="" />Oficina</a>
+      </div>
+    </header>
+
+    <main>
+      <div class="hero">
+        <div class="wrap">
+          <h1>Baixe o Oficina</h1>
+          <p class="lead">
+            Orçamentos, notas de serviço e estoque para a sua oficina. Funciona sem internet e os
+            dados ficam no seu computador.
+          </p>
+          <div class="primary" id="primary" aria-live="polite">
+            <p class="meta">Procurando a versão mais recente…</p>
+            <noscript>
+              <p class="notice">
+                Para ver os arquivos, ative o JavaScript ou acesse a
+                <a href="https://github.com/MatGoulart3003/oficina-releases/releases/latest"
+                  >página de versões</a
+                >.
+              </p>
+            </noscript>
+          </div>
+        </div>
+      </div>
+
+      <section id="downloads">
+        <div class="wrap">
+          <h2>Todos os sistemas</h2>
+          <div class="grid" id="platforms"></div>
+        </div>
+      </section>
+
+      <section>
+        <div class="wrap">
+          <h2>Primeira instalação</h2>
+          <div class="grid">
+            <article class="card" id="instalar-windows">
+              <h3>Windows</h3>
+              <ol class="steps">
+                <li>Abra o instalador baixado (arquivo terminado em <code>-setup.exe</code>).</li>
+                <li>
+                  Se aparecer <strong>“O Windows protegeu o computador”</strong>, clique em
+                  <strong>Mais informações</strong> e depois em
+                  <strong>Executar assim mesmo</strong>. O aviso aparece porque o instalador ainda
+                  não tem assinatura digital.
+                </li>
+                <li>Siga o instalador. O Oficina fica no Menu Iniciar.</li>
+              </ol>
+            </article>
+
+            <article class="card" id="instalar-macos">
+              <h3>macOS</h3>
+              <ol class="steps">
+                <li>
+                  Abra o arquivo <code>.dmg</code> e arraste o Oficina para a pasta Aplicativos.
+                </li>
+                <li>
+                  Abra o Oficina. Na primeira vez, o macOS avisa que não pôde verificar o app:
+                  clique em <strong>Concluído</strong>.
+                </li>
+                <li>
+                  Abra <strong>Ajustes do Sistema → Privacidade e Segurança</strong>, role até o fim
+                  e clique em <strong>Abrir Mesmo Assim</strong>. Confirme com a senha do Mac. Isso
+                  só é preciso uma vez.
+                </li>
+              </ol>
+              <details>
+                <summary>Apareceu que o app “está danificado”?</summary>
+                <p>
+                  Abra o app Terminal, cole o comando abaixo, aperte Enter e abra o Oficina de novo:
+                </p>
+                <p><code>xattr -cr /Applications/Oficina.app</code></p>
+              </details>
+            </article>
+
+            <article class="card" id="instalar-linux">
+              <h3>Linux</h3>
+              <ul class="steps">
+                <li>
+                  <strong>.deb</strong>: abra o arquivo na central de programas ou rode
+                  <code>sudo apt install ./Oficina_*.deb</code>.
+                </li>
+                <li><strong>.rpm</strong>: rode <code>sudo dnf install ./Oficina-*.rpm</code>.</li>
+                <li>
+                  <strong>AppImage</strong>: nas propriedades do arquivo, permita executar como
+                  programa (ou rode <code>chmod +x Oficina_*.AppImage</code>) e abra.
+                </li>
+              </ul>
+              <details>
+                <summary>O AppImage não abre?</summary>
+                <p>
+                  Instale o pacote <code>libfuse2</code> (no Ubuntu 24.04, <code>libfuse2t64</code>)
+                  ou use o <code>.deb</code>.
+                </p>
+              </details>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="wrap">
+          <h2>Atualizar</h2>
+          <p class="lead">
+            Baixe a versão nova nesta página e instale por cima da atual. Clientes, orçamentos,
+            notas e estoque continuam no computador. Por segurança, antes de atualizar faça um
+            backup em <strong>Configurações → Backup → Fazer backup</strong>.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <span id="footer-version">Oficina</span>
+        <a id="all-releases" href="https://github.com/MatGoulart3003/oficina-releases/releases"
+          >Versões anteriores</a
+        >
+      </div>
+    </footer>
+
+    <script>
+      // Public repository that holds the releases (see deploy-app.yml, RELEASES_REPO).
+      const RELEASES_REPO = 'MatGoulart3003/oficina-releases';
+      const LATEST_RELEASE_API = `https://api.github.com/repos/${RELEASES_REPO}/releases/latest`;
+      const RELEASES_PAGE = `https://github.com/${RELEASES_REPO}/releases`;
+      const HTTP_NOT_FOUND = 404;
+      const BYTES_PER_MB = 1024 * 1024;
+
+      const Platform = Object.freeze({
+        Windows: 'windows',
+        MacOS: 'macos',
+        Linux: 'linux',
+      });
+
+      // Order matters: the first package found is the recommended one (the big button).
+      // Asset names follow tauri-action: Oficina_0.1.0_x64-setup.exe, Oficina_0.1.0_universal.dmg…
+      const PLATFORMS = [
+        {
+          id: Platform.Windows,
+          name: 'Windows',
+          requirement: 'Windows 10 ou 11, 64 bits.',
+          packages: [
+            { pattern: /-setup\.exe$/i, label: 'Instalador (.exe)' },
+            { pattern: /\.msi$/i, label: 'Pacote MSI (.msi)' },
+          ],
+        },
+        {
+          id: Platform.MacOS,
+          name: 'macOS',
+          requirement: 'macOS 11 ou mais novo, com o Safari atualizado. Apple Silicon e Intel.',
+          packages: [{ pattern: /\.dmg$/i, label: 'Imagem de disco (.dmg)' }],
+        },
+        {
+          id: Platform.Linux,
+          name: 'Linux',
+          requirement: '64 bits. Ubuntu 22.04 ou mais novo, ou equivalente.',
+          packages: [
+            { pattern: /\.deb$/i, label: 'Ubuntu, Mint, Debian (.deb)' },
+            { pattern: /\.rpm$/i, label: 'Fedora, openSUSE (.rpm)' },
+            { pattern: /\.AppImage$/i, label: 'Outras distribuições (AppImage)' },
+          ],
+        },
+      ];
+
+      const DOWNLOAD_ICON =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>';
+
+      // iPadOS reports itself as a Mac, so a Mac with a touch screen is an iPad.
+      function isMobile() {
+        const userAgent = navigator.userAgent;
+        const isTouchMac = /Macintosh/.test(userAgent) && navigator.maxTouchPoints > 1;
+        return /Android|iPhone|iPad|iPod/i.test(userAgent) || isTouchMac;
+      }
+
+      function detectPlatform() {
+        if (isMobile()) return null;
+
+        const platform =
+          navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
+        if (/win/i.test(platform)) return Platform.Windows;
+        if (/mac/i.test(platform)) return Platform.MacOS;
+        if (/linux|x11|cros/i.test(platform)) return Platform.Linux;
+        return null;
+      }
+
+      function formatSize(bytes) {
+        const megabytes = bytes / BYTES_PER_MB;
+        return `${megabytes.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB`;
+      }
+
+      function formatDate(isoDate) {
+        return new Date(isoDate).toLocaleDateString('pt-BR');
+      }
+
+      function versionOf(release) {
+        return release.tag_name.replace(/^v/, '');
+      }
+
+      // [{ platform, files: [{ label, name, url, size }] }] with only the packages present.
+      function filesByPlatform(assets) {
+        return PLATFORMS.map((platform) => ({
+          platform,
+          files: platform.packages.flatMap((pkg) => {
+            const asset = assets.find((item) => pkg.pattern.test(item.name));
+            return asset
+              ? [
+                  {
+                    label: pkg.label,
+                    name: asset.name,
+                    url: asset.browser_download_url,
+                    size: asset.size,
+                  },
+                ]
+              : [];
+          }),
+        }));
+      }
+
+      function element(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function renderPrimary(release, groups, current) {
+        const primary = document.getElementById('primary');
+        primary.replaceChildren();
+
+        const group = groups.find((item) => item.platform.id === current);
+        const file = group?.files[0];
+
+        if (!file) {
+          const message = isMobile()
+            ? 'O Oficina é um programa para computador. Abra esta página no computador da oficina para baixar.'
+            : 'Escolha abaixo o sistema do seu computador.';
+          primary.append(element('p', 'notice', message));
+          return;
+        }
+
+        const button = element('a', 'button');
+        button.href = file.url;
+        button.innerHTML = DOWNLOAD_ICON;
+        button.append(`Baixar para ${group.platform.name}`);
+
+        const meta = element(
+          'p',
+          'meta',
+          `Versão ${versionOf(release)} · ${formatSize(file.size)} · publicada em ${formatDate(release.published_at)} · `,
+        );
+        const howTo = element('a', null, 'como instalar');
+        howTo.href = `#instalar-${group.platform.id}`;
+        meta.append(howTo);
+
+        primary.append(button, meta);
+      }
+
+      function renderPlatforms(groups, current) {
+        const container = document.getElementById('platforms');
+        container.replaceChildren(
+          ...groups.map(({ platform, files }) => {
+            const card = element('article', 'card');
+            if (platform.id === current) card.classList.add('is-current');
+
+            const head = element('div', 'card-head');
+            head.append(element('h3', null, platform.name));
+            if (platform.id === current) head.append(element('span', 'chip', 'Seu sistema'));
+
+            card.append(head, element('p', 'requirement', platform.requirement));
+
+            if (files.length === 0) {
+              card.append(element('p', 'missing', 'Nenhum arquivo nesta versão.'));
+              return card;
+            }
+
+            const list = element('ul', 'files');
+            files.forEach((file) => {
+              const link = element('a', 'file');
+              link.href = file.url;
+              link.title = file.name;
+              link.append(
+                element('span', null, file.label),
+                element('span', 'file-size', formatSize(file.size)),
+              );
+              const item = element('li');
+              item.append(link);
+              list.append(item);
+            });
+            card.append(list);
+            return card;
+          }),
+        );
+      }
+
+      function renderFailure(message, { withReleasesLink }) {
+        const primary = document.getElementById('primary');
+        const notice = element('p', 'notice', message);
+        if (withReleasesLink) {
+          const link = element('a', null, 'Ver os arquivos no GitHub');
+          link.href = RELEASES_PAGE;
+          notice.append(' ', link);
+        }
+        primary.replaceChildren(notice);
+        document.getElementById('downloads').hidden = true;
+      }
+
+      async function load() {
+        const current = detectPlatform();
+        try {
+          const response = await fetch(LATEST_RELEASE_API, {
+            headers: { Accept: 'application/vnd.github+json' },
+          });
+          if (response.status === HTTP_NOT_FOUND) {
+            renderFailure('A primeira versão ainda não foi publicada. Volte em breve.', {
+              withReleasesLink: false,
+            });
+            return;
+          }
+          if (!response.ok) throw new Error(`GitHub API answered ${response.status}`);
+
+          const release = await response.json();
+          const groups = filesByPlatform(release.assets);
+          renderPrimary(release, groups, current);
+          renderPlatforms(groups, current);
+          document.getElementById('footer-version').textContent = `Oficina ${versionOf(release)}`;
+        } catch (error) {
+          console.error(error);
+          renderFailure('Não foi possível buscar a versão mais recente agora.', {
+            withReleasesLink: true,
+          });
+        }
+      }
+
+      load();
+    </script>
+  </body>
+</html>
