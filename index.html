@@ -13,8 +13,9 @@
       Public download page for the Oficina installers.
       Source of truth: site/ in the (private) app repository. The deploy-app workflow copies this
       folder to the public releases repository, which serves it with GitHub Pages.
-      The page itself has no build step: it reads the latest published release from the GitHub API
-      in the browser, so publishing a new release updates it without redeploying.
+      The page itself has no build step: it reads release.json, written next to it by deploy-app with the
+      latest published release. Only if that file is missing it asks the GitHub API, which allows just
+      60 anonymous requests per hour per IP.
     -->
     <style>
       @font-face {
@@ -472,6 +473,8 @@
     <script>
       // Public repository that holds the releases (see deploy-app.yml, RELEASES_REPO).
       const RELEASES_REPO = 'MatGoulart3003/oficina-releases';
+      // Written by the site job of deploy-app; same shape as the API answer (only the fields used here).
+      const RELEASE_FILE = 'release.json';
       const LATEST_RELEASE_API = `https://api.github.com/repos/${RELEASES_REPO}/releases/latest`;
       const RELEASES_PAGE = `https://github.com/${RELEASES_REPO}/releases`;
       const HTTP_NOT_FOUND = 404;
@@ -655,9 +658,34 @@
         document.getElementById('downloads').hidden = true;
       }
 
+      // null when the file is missing or broken, so the caller falls back to the API.
+      function render(release, current) {
+        const groups = filesByPlatform(release.assets);
+        renderPrimary(release, groups, current);
+        renderPlatforms(groups, current);
+        document.getElementById('footer-version').textContent = `Oficina ${versionOf(release)}`;
+      }
+
+      async function fetchReleaseFile() {
+        try {
+          const response = await fetch(RELEASE_FILE, { cache: 'no-cache' });
+          if (!response.ok) return null;
+          const release = await response.json();
+          return Array.isArray(release.assets) ? release : null;
+        } catch {
+          return null;
+        }
+      }
+
       async function load() {
         const current = detectPlatform();
         try {
+          const fromFile = await fetchReleaseFile();
+          if (fromFile) {
+            render(fromFile, current);
+            return;
+          }
+
           const response = await fetch(LATEST_RELEASE_API, {
             headers: { Accept: 'application/vnd.github+json' },
           });
@@ -669,11 +697,7 @@
           }
           if (!response.ok) throw new Error(`GitHub API answered ${response.status}`);
 
-          const release = await response.json();
-          const groups = filesByPlatform(release.assets);
-          renderPrimary(release, groups, current);
-          renderPlatforms(groups, current);
-          document.getElementById('footer-version').textContent = `Oficina ${versionOf(release)}`;
+          render(await response.json(), current);
         } catch (error) {
           console.error(error);
           renderFailure('Não foi possível buscar a versão mais recente agora.', {
